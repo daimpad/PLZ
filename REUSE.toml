@@ -1,0 +1,26 @@
+version = 1
+
+# Daten der Schicht odbl: ausschließlich aus OpenStreetMap
+[[annotations]]
+path = "data/odbl/**"
+precedence = "override"
+SPDX-FileCopyrightText = "OpenStreetMap-Mitwirkende <https://www.openstreetmap.org/copyright>"
+SPDX-License-Identifier = "ODbL-1.0"
+
+# Daten der Schicht dl-de-by-2-0: ausschließlich aus BKG VG250
+[[annotations]]
+path = "data/dl-de-by-2-0/**"
+precedence = "override"
+SPDX-FileCopyrightText = "BKG (2026) dl-de/by-2-0, Datenquellen: https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf"
+SPDX-License-Identifier = "DL-DE-BY-2.0"
+
+# Code, Konfiguration, Dokumentation, Protokolle und Kennzahlen
+[[annotations]]
+path = [
+  "src/**", "tests/**", ".github/**", "sources/**", "audit/**", "reports/**",
+  "README.md", "LICENSE.md", "REUSE.toml", "pyproject.toml", "uv.lock", ".gitignore",
+  "datapackage.json",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mitwirkende von daimpad/PLZ"
+SPDX-License-Identifier = "MIT"
