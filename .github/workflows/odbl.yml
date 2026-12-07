@@ -40,17 +40,22 @@ jobs:
           --at "$RUNNER_TEMP/cache/austria-latest.osm.pbf"
           --arbeit "$RUNNER_TEMP/arbeit"
           --voll "$RUNNER_TEMP/voll/odbl_plz_gebiete_voll.geojson"
-      - name: Dateigrößen
-        run: ls -l data/odbl "$RUNNER_TEMP/voll"
+      - name: Dateigrößen und Kennzahlen
+        run: |
+          ls -l data/odbl "$RUNNER_TEMP/voll"
+          { echo '```json'; cat reports/kennzahlen_odbl_*.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: odbl-daten
           path: |
             data/odbl/
+            reports/kennzahlen_odbl_*.json
             ${{ runner.temp }}/voll/
           retention-days: 7
       - name: Audit und Kennzahlen committen
         run: |
+          # Branch kann nach einem Merge bereits gelöscht sein; Kennzahlen stehen dann im Log
+          git ls-remote --exit-code --heads origin "${GITHUB_REF_NAME}" || { echo "Branch fehlt, kein Commit"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add audit/ reports/kennzahlen_odbl_*.json
