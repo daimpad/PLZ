@@ -56,6 +56,44 @@ def vereinfache(gdf: gpd.GeoDataFrame, toleranz_m: float) -> tuple[gpd.GeoDataFr
     return out.to_crs(odbl.CRS_WGS84), gueltig
 
 
+def topologie(plz: gpd.GeoDataFrame, gem: gpd.GeoDataFrame) -> dict:
+    """Abdeckung, Lücken und Zusammenhang der Leitregionen (nur OSM-Daten, EPSG:25832).
+
+    Bezugsfläche Deutschlands ist die Vereinigung der OSM-Gemeindeflächen.
+    """
+    p = plz[plz["herkunft"] == "de"].to_crs(odbl.CRS_METRISCH)
+    g = gem.to_crs(odbl.CRS_METRISCH)
+    de = shapely.union_all(g.geometry.values)
+    plz_u = shapely.union_all(p.geometry.values)
+    unbedeckt = shapely.difference(de, plz_u)
+    # Lücken: unbedeckte Teilflächen über 1 ha
+    teile = [t for t in shapely.get_parts(unbedeckt) if t.area >= 10_000]
+    summe_einzel = float(shapely.area(p.geometry.values).sum())
+    leit = {}
+    for lr, grp in p.groupby(p["plz"].str[:2]):
+        u = shapely.union_all(shapely.buffer(grp.geometry.values, 1.0))  # 1 m, um Rundungsspalten zu schließen
+        leit[lr] = len([t for t in shapely.get_parts(u) if t.area >= 10_000])
+    return {
+        "flaeche_de_osm_km2": round(de.area / 1e6, 1),
+        "flaeche_ohne_plz_km2": round(unbedeckt.area / 1e6, 3),
+        "luecken_ab_1ha": len(teile),
+        "ueberlappung_km2": round((summe_einzel - plz_u.area) / 1e6, 3),
+        "leitregionen": len(leit),
+        "leitregionen_nicht_zusammenhaengend": sorted(k for k, n in leit.items() if n > 1),
+    }
+
+
+def attribution_md(snapshot: str) -> str:
+    return (
+        "# Attribution – Schicht `odbl`\n\n"
+        f"{export.ODBL_META['attribution']}\n\n"
+        f"Datenstand (Snapshot der OSM-Extrakte): {snapshot}\n\n"
+        "Die Daten wurden aus OpenStreetMap abgeleitet (PLZ-Grenzen, Verwaltungsgrenzen, Adressen) "
+        "und unterliegen der Open Database License 1.0. Abgeleitete Datenbanken müssen ebenfalls "
+        "unter der ODbL 1.0 bereitgestellt werden.\n"
+    )
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--de", type=Path, required=True)
@@ -94,9 +132,13 @@ def main(argv=None) -> int:
     rel_de = lies_relationstags(gefiltert(a.de, "plz_de"), odbl.auswahl_plz_de)
     ohne_geom = sorted(set(rel_de) - {f.osm_relation_id for f in f_de} - {i for i, _ in fehler_de})
     plz, prot_plz = odbl.plz_gebiete(f_de, f_at)
-    zusatz = [(i, rel_de[i].get("postal_code", ""), "keine_flaeche_gebildet", "") for i in ohne_geom]
+    zusatz = [(i, rel_de[i].get("postal_code", ""), "keine_flaeche_gebildet",
+               "type={} boundary={} admin_level={}".format(rel_de[i].get("type", ""), rel_de[i].get("boundary", ""),
+                                                          rel_de[i].get("admin_level", "")))
+              for i in ohne_geom]
     zusatz += [(i, "", "geometriefehler", msg) for i, msg in fehler_de + fehler_at]
     prot_plz = pd.concat([prot_plz, pd.DataFrame(zusatz, columns=prot_plz.columns)], ignore_index=True)
+    print(prot_plz.groupby(["befund", "detail"]).size().sort_values(ascending=False).head(25).to_string(), flush=True)
     lauf.schritt("plz_polygone", "plz_de,plz_at", "plz_gebiete", len(plz),
                  f"de={len(f_de)} at={len(f_at)} befunde={len(prot_plz)}")
     buesingen = plz[plz["plz"] == BUESINGEN_PLZ]
@@ -126,6 +168,8 @@ def main(argv=None) -> int:
 
     # 6. Export
     m = export.meta(snapshot)
+    (a.aus).mkdir(parents=True, exist_ok=True)
+    (a.aus / "ATTRIBUTION.md").write_text(attribution_md(snapshot), encoding="utf-8")
     export.schreibe_csv(plz_tab, a.aus / "plz.csv")
     export.schreibe_json(plz_tab, a.aus / "plz.json", m)
     export.schreibe_csv(pg_tab, a.aus / "plz_gemeinde.csv")
@@ -156,6 +200,9 @@ def main(argv=None) -> int:
     tree = shapely.STRtree(m25832)
     i1, i2 = tree.query(m25832, predicate="overlaps")
     paar_ueberlappung = [(x, y) for x, y in zip(i1, i2) if x < y]
+    topo = topologie(plz, gem)
+    lauf.schritt("topologie", "plz_gebiete,gemeinden", "kennzahlen", len(topo))
+    kz.update(topo)
     kz.update({
         "snapshot_date": snapshot,
         "plz_gebiete": int(len(plz)),

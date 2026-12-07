@@ -1,0 +1,89 @@
+name: daten
+
+# Volllauf: Abruf, ODbL-Schicht, dl-de-Schicht, Prüfbericht, Lizenzmarkierung, Validierung.
+# - push auf claude/**: Ergebnis wird in denselben Branch committet.
+# - workflow_dispatch (z. B. auf main): Ergebnis wird in einen neuen Branch daten/<snapshot>-<run>
+#   gepusht; der Pull Request wird von Hand geöffnet. Nie direkt auf main.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - ".github/workflows/daten.yml"
+      - "src/plz_de/**"
+      - "REUSE.toml"
+
+permissions:
+  contents: write
+
+env:
+  VG250_STICHTAG: "2026-01-01"
+
+jobs:
+  daten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          uv sync --frozen
+      - name: Tests (synthetisch)
+        run: uv run pytest -q
+      - name: Abruf
+        run: uv run python -m plz_de.abruf --ziel "$RUNNER_TEMP/cache"
+      - name: ODbL-Schicht
+        run: >
+          uv run python -m plz_de.pipeline_odbl
+          --de "$RUNNER_TEMP/cache/germany-latest.osm.pbf"
+          --at "$RUNNER_TEMP/cache/austria-latest.osm.pbf"
+          --arbeit "$RUNNER_TEMP/arbeit"
+          --voll "$RUNNER_TEMP/release/odbl_plz_gebiete_voll.geojson"
+      - name: dl-de-Schicht
+        run: >
+          uv run python -m plz_de.pipeline_vg250
+          --zip "$RUNNER_TEMP/cache/vg250_01-01.utm32s.gpkg.ebenen.zip"
+          --stichtag "$VG250_STICHTAG"
+      - name: Prüfbericht
+        run: uv run python -m plz_de.pruefung --openplz "$RUNNER_TEMP/cache/openplzapi.data-main.zip"
+      - name: Markierung
+        run: |
+          uv run python -m plz_de.markierung erzeuge
+          uv run python -m plz_de.markierung pruefe
+      - name: Validierung
+        run: |
+          uv run pytest -q
+          uv run frictionless validate datapackage.json
+          uv run reuse lint
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          ls -l data/odbl data/dl-de-by-2-0 "$RUNNER_TEMP/release" || true
+          cat reports/kennzahlen_odbl_*.json reports/pruefbericht_*.json || true
+          { echo '```json'; cat reports/kennzahlen_odbl_*.json reports/pruefbericht_*.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: ${{ runner.temp }}/release/
+          retention-days: 30
+      - name: Ergebnis committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SNAPSHOT=$(python3 -c "import json;print(json.load(open('data/odbl/plz.json'))['meta']['snapshot_date'])")
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            git ls-remote --exit-code --heads origin "${GITHUB_REF_NAME}" || { echo "Branch fehlt, kein Commit"; exit 0; }
+            ZIEL="${GITHUB_REF_NAME}"
+          else
+            ZIEL="daten/${SNAPSHOT}-${GITHUB_RUN_ID}"
+            git checkout -b "$ZIEL"
+          fi
+          git add data/ datapackage.json audit/ reports/*.json
+          git commit -m "Daten: OSM-Snapshot ${SNAPSHOT} (Lauf ${GITHUB_RUN_ID})"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then git pull --rebase origin "$ZIEL"; fi
+          git push origin "HEAD:${ZIEL}"
+          echo "Branch: ${ZIEL}" >> "$GITHUB_STEP_SUMMARY"

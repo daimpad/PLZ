@@ -1,0 +1,25 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: pytest
+        run: uv run pytest -q
+      - name: frictionless
+        run: uv run frictionless validate datapackage.json
+      - name: reuse lint
+        run: uv run reuse lint
+      - name: Abgleich lizenzzuordnung.tsv
+        run: uv run python -m plz_de.markierung pruefe

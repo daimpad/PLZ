@@ -82,3 +82,6 @@ def test_kennzahlen_und_protokoll(lauf):
     assert kz["plz_ohne_gemeinde"] == 1
     assert kz["adressen_postcode_abweichend"] == 1  # 80333 liegt in 80331
     assert (lauf / "audit" / "lauf_2026-12-01.tsv").exists()
+    assert kz["flaeche_ohne_plz_km2"] < 0.01 and kz["luecken_ab_1ha"] == 0
+    assert kz["leitregionen_nicht_zusammenhaengend"] == []
+    assert (lauf / "odbl" / "ATTRIBUTION.md").read_text(encoding="utf-8").count("ODbL") >= 1
