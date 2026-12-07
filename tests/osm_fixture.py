@@ -80,6 +80,9 @@ def baue_de(pfad: Path) -> Path:
     b.rechteck(4, 0, 6, 2, {"boundary": "postal_code", "postal_code": "86150"}, rel_id=1005)
     b.rechteck(10, 0, 12, 2, {"boundary": "administrative", "admin_level": "9", "postal_code": "20095"}, rel_id=1006)
     b.rechteck(12, 0, 13, 2, {"boundary": "postal_code", "postal_code": "85;86"}, rel_id=1007)
+    # Französische Gemeinde im Extrakt (fünfstelliger postal_code, außerhalb Deutschlands)
+    b.rechteck(30, 0, 31, 1, {"boundary": "administrative", "admin_level": "8", "name": "Commune",
+                              "postal_code": "68490", "ref:INSEE": "68000"}, rel_id=1008)
     # Adressen
     for i in range(3):
         b.adresse(0.2 + i * 0.1, 0.5, "85001", "Aort")

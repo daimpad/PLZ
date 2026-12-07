@@ -73,7 +73,11 @@ def topologie(plz: gpd.GeoDataFrame, gem: gpd.GeoDataFrame) -> dict:
     for lr, grp in p.groupby(p["plz"].str[:2]):
         u = shapely.union_all(shapely.buffer(grp.geometry.values, 1.0))  # 1 m, um Rundungsspalten zu schließen
         leit[lr] = len([t for t in shapely.get_parts(u) if t.area >= 10_000])
+    kueste = g["gemeinde_name"].str.contains("Küstengewässer", regex=False).values
+    de_land = shapely.union_all(g.geometry.values[~kueste])
+    unbedeckt_land = shapely.difference(de_land, plz_u)
     return {
+        "flaeche_ohne_plz_ohne_kuestengewaesser_km2": round(unbedeckt_land.area / 1e6, 3),
         "flaeche_de_osm_km2": round(de.area / 1e6, 1),
         "flaeche_ohne_plz_km2": round(unbedeckt.area / 1e6, 3),
         "luecken_ab_1ha": len(teile),
@@ -150,6 +154,11 @@ def main(argv=None) -> int:
     gem, prot_gem = odbl.gemeinden(f_vw)
     lauf.schritt("gemeinden", "verwaltung", "gemeinden", len(gem),
                  f"befunde={len(prot_gem)} geometriefehler={len(fehler_vw)}")
+    plz, prot_ausland = odbl.nur_deutschland(plz, gem)
+    prot_plz = pd.concat([prot_plz, prot_ausland], ignore_index=True)
+    print(prot_ausland.to_string(), flush=True)
+    lauf.schritt("plz_nur_deutschland", "plz_gebiete,gemeinden", "plz_gebiete", len(plz),
+                 f"entfernt={len(prot_ausland)}")
 
     # 3. Verschneidung
     paare = odbl.verschneide(plz, gem)

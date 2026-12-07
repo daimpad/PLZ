@@ -3,11 +3,6 @@ name: diagnose
 # Diagnose der Relationen ohne Fläche und der Abdeckungslücken; Ausgabe nur im Log.
 on:
   workflow_dispatch:
-  push:
-    branches: ["claude/**"]
-    paths:
-      - ".github/workflows/diagnose.yml"
-      - "src/plz_de/diagnose.py"
 
 permissions:
   contents: read
