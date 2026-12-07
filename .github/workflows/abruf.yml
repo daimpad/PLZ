@@ -1,0 +1,34 @@
+name: abruf
+
+# Phase 1: Quelldaten laden und Abruf in audit/quellen_abruf.tsv protokollieren.
+# Die Rohdaten werden nicht committet, nur das Audit-Protokoll.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - ".github/workflows/abruf.yml"
+      - "src/plz_de/abruf.py"
+      - "sources/abruf.tsv"
+
+permissions:
+  contents: write
+
+jobs:
+  abruf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Abruf
+        run: PYTHONPATH=src python -m plz_de.abruf --ziel "$RUNNER_TEMP/cache"
+      - name: Audit-Protokoll committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit/quellen_abruf.tsv
+          git commit -m "audit: Abruf ${GITHUB_RUN_ID}"
+          git push

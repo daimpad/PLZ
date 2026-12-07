@@ -1,0 +1,5 @@
+quelle_id	url	datei	lizenz_spdx	lizenz_url	lizenz_geprueft_am	pruefnotiz
+osm_de	https://download.geofabrik.de/europe/germany-latest.osm.pbf	germany-latest.osm.pbf	ODbL-1.0	https://www.openstreetmap.org/copyright	2026-12-07	OSM-Copyright-Seite nennt ODbL; Geofabrik-Seite selbst ohne Lizenzangabe (Distributor)
+osm_at	https://download.geofabrik.de/europe/austria-latest.osm.pbf	austria-latest.osm.pbf	ODbL-1.0	https://www.openstreetmap.org/copyright	2026-12-07	wie osm_de
+bkg_vg250	https://daten.gdz.bkg.bund.de/produkte/vg/vg250_ebenen_0101/aktuell/vg250_01-01.utm32s.gpkg.ebenen.zip	vg250_01-01.utm32s.gpkg.ebenen.zip	DL-DE-BY-2.0	https://sgx.geodatenzentrum.de/web_public/gdz/lizenz/deu/nutzungsbedingungen_vg250.pdf	2026-12-07	Nutzungsbedingungen VG250 und Produktseite nennen dl-de/by-2-0; Stand 01.01.2026
+openplz_data	https://github.com/openpotato/openplzapi.data/archive/refs/heads/main.zip	openplzapi.data-main.zip	ODbL-1.0	https://github.com/openpotato/openplzapi.data	2026-12-07	Repo nennt ODbL-1.0; nur validieren
