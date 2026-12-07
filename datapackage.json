@@ -1,0 +1,363 @@
+{
+  "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+  "name": "plz-deutschland",
+  "title": "Postleitzahlen Deutschland aus offen lizenzierten Quellen",
+  "description": "Sammlung unabhängiger Datenbanken mit getrennten Lizenzen; jede Ressource trägt ihre eigene Lizenz.",
+  "resources": [
+    {
+      "name": "odbl_plz_csv",
+      "path": "data/odbl/plz.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "bytes": 294746,
+      "hash": "sha256:938240c0aad1451a2dcd3fec423132ad71bc50e37634e01a44c5fce25924b1ac",
+      "schicht": "odbl",
+      "licenses": [
+        {
+          "name": "ODbL-1.0",
+          "title": "Open Data Commons Open Database License 1.0",
+          "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Deutschland (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/germany.html"
+        },
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Österreich, nur postal_code:DE (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/austria.html"
+        }
+      ],
+      "type": "table",
+      "dialect": {
+        "delimiter": ",",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "plz",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[0-9]{5}$"
+            }
+          },
+          {
+            "name": "ort",
+            "type": "string"
+          },
+          {
+            "name": "ort_quelle",
+            "type": "string"
+          },
+          {
+            "name": "osm_relation_id",
+            "type": "integer"
+          }
+        ]
+      }
+    },
+    {
+      "name": "odbl_plz_json",
+      "path": "data/odbl/plz.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 704051,
+      "hash": "sha256:ff5a6d23621d4230294edd68bd473d8e6648d100c3096ab52bc03decfc415071",
+      "schicht": "odbl",
+      "licenses": [
+        {
+          "name": "ODbL-1.0",
+          "title": "Open Data Commons Open Database License 1.0",
+          "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Deutschland (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/germany.html"
+        },
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Österreich, nur postal_code:DE (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/austria.html"
+        }
+      ],
+      "type": "json"
+    },
+    {
+      "name": "odbl_plz_gebiete_vereinfacht_geojson",
+      "path": "data/odbl/plz_gebiete_vereinfacht.geojson",
+      "format": "geojson",
+      "mediatype": "application/geo+json",
+      "encoding": "utf-8",
+      "bytes": 38523698,
+      "hash": "sha256:90921e01c9d45cf5cf2eeffba817438acd183bf62cc709940e94fe6c5c465023",
+      "schicht": "odbl",
+      "licenses": [
+        {
+          "name": "ODbL-1.0",
+          "title": "Open Data Commons Open Database License 1.0",
+          "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Deutschland (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/germany.html"
+        },
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Österreich, nur postal_code:DE (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/austria.html"
+        }
+      ],
+      "type": "json"
+    },
+    {
+      "name": "odbl_plz_gemeinde_csv",
+      "path": "data/odbl/plz_gemeinde.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "bytes": 1806971,
+      "hash": "sha256:56d885c9d99448cc428488cf4d95c4ea3710ee6d8c928604bffb0053350970be",
+      "schicht": "odbl",
+      "licenses": [
+        {
+          "name": "ODbL-1.0",
+          "title": "Open Data Commons Open Database License 1.0",
+          "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Deutschland (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/germany.html"
+        },
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Österreich, nur postal_code:DE (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/austria.html"
+        }
+      ],
+      "type": "table",
+      "dialect": {
+        "delimiter": ",",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "plz",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[0-9]{5}$"
+            }
+          },
+          {
+            "name": "ags",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{8}$"
+            }
+          },
+          {
+            "name": "ars",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{12}$"
+            }
+          },
+          {
+            "name": "gemeinde_name",
+            "type": "string"
+          },
+          {
+            "name": "kreis_schluessel",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{5}$"
+            }
+          },
+          {
+            "name": "kreis_name",
+            "type": "string"
+          },
+          {
+            "name": "land_schluessel",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{2}$"
+            }
+          },
+          {
+            "name": "land_name",
+            "type": "string"
+          },
+          {
+            "name": "flaeche_schnitt_m2",
+            "type": "number"
+          },
+          {
+            "name": "anteil_an_plz",
+            "type": "number",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "anteil_an_gemeinde",
+            "type": "number",
+            "constraints": {
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "adressen_anzahl",
+            "type": "integer",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "ist_hauptgemeinde",
+            "type": "boolean"
+          },
+          {
+            "name": "unter_schwelle",
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "name": "odbl_plz_gemeinde_json",
+      "path": "data/odbl/plz_gemeinde.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 5173074,
+      "hash": "sha256:543463446c7904aabdb347e447e7ac6a390ca38eb9a9289a16ca2b464dbdb28b",
+      "schicht": "odbl",
+      "licenses": [
+        {
+          "name": "ODbL-1.0",
+          "title": "Open Data Commons Open Database License 1.0",
+          "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+        }
+      ],
+      "sources": [
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Deutschland (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/germany.html"
+        },
+        {
+          "title": "OpenStreetMap-Mitwirkende, Extrakt Österreich, nur postal_code:DE (Geofabrik)",
+          "path": "https://download.geofabrik.de/europe/austria.html"
+        }
+      ],
+      "type": "json"
+    },
+    {
+      "name": "dl_de_by_2_0_gemeinden_vg250_csv",
+      "path": "data/dl-de-by-2-0/gemeinden_vg250.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "bytes": 688510,
+      "hash": "sha256:2f5b3c176305ee0f5b54bb50057596fd9981795f420beebc43178d2caea48c88",
+      "schicht": "dl-de-by-2-0",
+      "licenses": [
+        {
+          "name": "DL-DE-BY-2.0",
+          "title": "Datenlizenz Deutschland – Namensnennung – Version 2.0",
+          "path": "https://www.govdata.de/dl-de/by-2-0"
+        }
+      ],
+      "sources": [
+        {
+          "title": "BKG, Verwaltungsgebiete 1:250 000 (VG250), Gemeindeebene",
+          "path": "https://gdz.bkg.bund.de/index.php/default/open-data/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"
+        }
+      ],
+      "type": "table",
+      "dialect": {
+        "delimiter": ",",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "ags",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{8}$"
+            }
+          },
+          {
+            "name": "ars",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{12}$"
+            }
+          },
+          {
+            "name": "gen",
+            "type": "string"
+          },
+          {
+            "name": "bez",
+            "type": "string"
+          },
+          {
+            "name": "kreis_schluessel",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{5}$"
+            }
+          },
+          {
+            "name": "land_schluessel",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9]{2}$"
+            }
+          },
+          {
+            "name": "stichtag",
+            "type": "date"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dl_de_by_2_0_gemeinden_vg250_json",
+      "path": "data/dl-de-by-2-0/gemeinden_vg250.json",
+      "format": "json",
+      "mediatype": "application/json",
+      "encoding": "utf-8",
+      "bytes": 1640671,
+      "hash": "sha256:6d33c99b1991fd2108df8a139501974906b1baa2bffaf4141c1da65eb12d9051",
+      "schicht": "dl-de-by-2-0",
+      "licenses": [
+        {
+          "name": "DL-DE-BY-2.0",
+          "title": "Datenlizenz Deutschland – Namensnennung – Version 2.0",
+          "path": "https://www.govdata.de/dl-de/by-2-0"
+        }
+      ],
+      "sources": [
+        {
+          "title": "BKG, Verwaltungsgebiete 1:250 000 (VG250), Gemeindeebene",
+          "path": "https://gdz.bkg.bund.de/index.php/default/open-data/verwaltungsgebiete-1-250-000-ebenen-stand-01-01-vg250-ebenen-01-01.html"
+        }
+      ],
+      "type": "json"
+    }
+  ]
+}
