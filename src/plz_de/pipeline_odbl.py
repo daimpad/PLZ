@@ -65,14 +65,16 @@ def main(argv=None) -> int:
     p.add_argument("--voll", type=Path, help="Ziel für volle Geometrien (Release-Asset)")
     p.add_argument("--reports", type=Path, default=ROOT / "reports")
     p.add_argument("--audit", type=Path, default=ROOT / "audit")
-    p.add_argument("--toleranz", type=float, default=10.0, help="Vereinfachungstoleranz in m")
+    p.add_argument("--toleranz", type=float, nargs="+", default=[10.0, 20.0, 35.0, 50.0, 75.0, 100.0],
+                   help="Vereinfachungstoleranzen in m; die kleinste, die --max-mib einhält, gilt")
+    p.add_argument("--max-mib", type=float, default=45.0, help="Größengrenze der vereinfachten Datei")
     p.add_argument("--ohne-vorfilter", action="store_true", help="für Tests mit kleinen Dateien")
     a = p.parse_args(argv)
 
     lauf = Lauf()
     a.arbeit.mkdir(parents=True, exist_ok=True)
     snapshot = snapshot_datum(a.de)
-    lauf.schritt("snapshot", a.de.name, snapshot, 1)
+    lauf.schritt("snapshot", a.de.name, snapshot, 1, snapshot)
 
     gefiltert_cache: dict[str, Path] = {}
 
@@ -137,11 +139,17 @@ def main(argv=None) -> int:
     if a.voll:
         export.schreibe_geojson(gebiete, a.voll, m, eig)
         lauf.schritt("export_voll", "plz_gebiete", a.voll.name, len(gebiete), f"bytes={a.voll.stat().st_size}")
-    einfach, coverage_gueltig = vereinfache(gebiete, a.toleranz)
     pfad_einfach = a.aus / "plz_gebiete_vereinfacht.geojson"
-    export.schreibe_geojson(einfach, pfad_einfach, m, eig)
-    lauf.schritt("export_vereinfacht", "plz_gebiete", pfad_einfach.name, len(einfach),
-                 f"toleranz_m={a.toleranz} bytes={pfad_einfach.stat().st_size} coverage_gueltig={coverage_gueltig}")
+    for toleranz in sorted(a.toleranz):
+        einfach, coverage_gueltig = vereinfache(gebiete, toleranz)
+        export.schreibe_geojson(einfach, pfad_einfach, m, eig)
+        groesse = pfad_einfach.stat().st_size
+        lauf.schritt("export_vereinfacht", "plz_gebiete", pfad_einfach.name, len(einfach),
+                     f"toleranz_m={toleranz} bytes={groesse} coverage_gueltig={coverage_gueltig}")
+        if groesse <= a.max_mib * 1024 * 1024:
+            break
+    else:
+        raise SystemExit(f"Keine Toleranz hält {a.max_mib} MiB ein")
 
     # 7. Kennzahlen (committet) und Detaillisten (reports/local, nicht committet)
     m25832 = plz.to_crs(odbl.CRS_METRISCH).geometry.values
@@ -160,14 +168,16 @@ def main(argv=None) -> int:
         "gemeinden_ohne_land_name": int((gem["land_name"] == "").sum()),
         "plz_polygone_ueberlappend_paare": len(paar_ueberlappung),
         "coverage_gueltig": coverage_gueltig,
-        "vereinfachung_toleranz_m": a.toleranz,
+        "vereinfachung_toleranz_m": toleranz,
+        "vereinfacht_bytes": groesse,
         "befunde_plz": prot_plz["befund"].value_counts().to_dict(),
         "befunde_gemeinden": prot_gem["befund"].value_counts().to_dict(),
         "buesingen_78266_gefunden": int(len(buesingen)),
     })
     a.reports.mkdir(parents=True, exist_ok=True)
-    (a.reports / f"kennzahlen_odbl_{snapshot}.json").write_text(
-        json.dumps(kz, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    kz_text = json.dumps(kz, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    (a.reports / f"kennzahlen_odbl_{snapshot}.json").write_text(kz_text, encoding="utf-8")
+    print(kz_text, flush=True)
     lokal = a.reports / "local"
     lokal.mkdir(parents=True, exist_ok=True)
     prot_plz.to_csv(lokal / f"befunde_plz_{snapshot}.tsv", sep="\t", index=False)
