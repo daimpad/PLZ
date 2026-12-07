@@ -1,0 +1,64 @@
+name: vg250
+
+# Phase 3: dl-de-Schicht aus BKG VG250 (Gemeindeebene, ohne Geometrie).
+# Gibt zusätzlich den Text der Nutzungsbedingungen aus, damit der
+# Quellenvermerk wortgleich geprüft werden kann.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - ".github/workflows/vg250.yml"
+      - "src/plz_de/pipeline_vg250.py"
+
+permissions:
+  contents: write
+
+env:
+  VG250_STICHTAG: "2026-01-01"
+  NUTZUNGSBEDINGUNGEN: "https://sgx.geodatenzentrum.de/web_public/gdz/lizenz/deu/nutzungsbedingungen_vg250.pdf"
+
+jobs:
+  vg250:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+          uv sync --frozen
+      - name: Nutzungsbedingungen VG250 (Text)
+        run: |
+          curl -fsSL "$NUTZUNGSBEDINGUNGEN" -o "$RUNNER_TEMP/nb.pdf"
+          sha256sum "$RUNNER_TEMP/nb.pdf"
+          pdftotext -layout "$RUNNER_TEMP/nb.pdf" - | tee "$RUNNER_TEMP/nb.txt"
+      - name: Abruf
+        run: uv run python -m plz_de.abruf bkg_vg250 --ziel "$RUNNER_TEMP/cache"
+      - name: Pipeline VG250
+        run: >
+          uv run python -m plz_de.pipeline_vg250
+          --zip "$RUNNER_TEMP/cache/vg250_01-01.utm32s.gpkg.ebenen.zip"
+          --stichtag "$VG250_STICHTAG"
+      - name: Ergebnis
+        run: |
+          ls -l data/dl-de-by-2-0
+          head -5 data/dl-de-by-2-0/gemeinden_vg250.csv
+          cat data/dl-de-by-2-0/ATTRIBUTION.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vg250-daten
+          path: data/dl-de-by-2-0/
+          retention-days: 7
+      - name: Audit committen
+        run: |
+          git ls-remote --exit-code --heads origin "${GITHUB_REF_NAME}" || { echo "Branch fehlt, kein Commit"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit/
+          git commit -m "vg250: Audit (Lauf ${GITHUB_RUN_ID})"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
