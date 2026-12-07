@@ -1,0 +1,9 @@
+# Rohdaten und Zwischenstände
+cache/
+# Prüfberichte mit Detailwerten (R5)
+reports/local/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
