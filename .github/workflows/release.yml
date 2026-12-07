@@ -1,0 +1,65 @@
+name: release
+
+# Veröffentlicht einen Release aus den Assets eines update-Laufs.
+# Nur von Hand auszulösen (workflow_dispatch); Notes aus release/entwurf_<snapshot>.md.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID des update-Laufs, dessen Artefakt release-assets veröffentlicht wird"
+        required: true
+      snapshot:
+        description: "OSM-Snapshot (JJJJ-MM-TT), muss zu data/odbl/plz.json auf main passen"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Snapshot prüfen
+        run: |
+          IST=$(python3 -c "import json;print(json.load(open('data/odbl/plz.json'))['meta']['snapshot_date'])")
+          [ "$IST" = "${{ inputs.snapshot }}" ] || { echo "::error::main hat Snapshot $IST, nicht ${{ inputs.snapshot }}"; exit 1; }
+          test -f "release/entwurf_${{ inputs.snapshot }}.md"
+      - name: Assets laden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.run_id }}" -n release-assets -D assets
+      - name: Prüfsummen gegen Entwurf und main abgleichen
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, re, sys
+          snap = "${{ inputs.snapshot }}"
+          notes = pathlib.Path(f"release/entwurf_{snap}.md").read_text(encoding="utf-8")
+          erwartet = dict(re.findall(r"\| `([^`]+)` \|.*\| `([0-9a-f]{64})` \|", notes))
+          fehler = 0
+          for name, sha in erwartet.items():
+              p = pathlib.Path("assets") / name
+              ist = hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else "fehlt"
+              if ist != sha:
+                  print(f"::error::{name}: {ist} != {sha}"); fehler += 1
+          # Repo-Dateien auf main müssen den Assets entsprechen
+          for p in pathlib.Path("data").rglob("*"):
+              if p.is_file() and p.name not in ("LICENSE", "ATTRIBUTION.md"):
+                  schicht = p.parent.name.replace("-", "_")
+                  a = pathlib.Path("assets") / f"{schicht}_{p.stem}_{snap}{p.suffix}"
+                  if not a.exists() or a.read_bytes() != p.read_bytes():
+                      print(f"::error::{a.name} entspricht nicht {p}"); fehler += 1
+          sys.exit(1 if fehler else 0)
+          PY
+      - name: Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SNAP="${{ inputs.snapshot }}"
+          grep -v "^Entwurf; der Release wird von einem Menschen erstellt." "release/entwurf_${SNAP}.md" \
+            | sed "s/^# Release-Entwurf /# Daten /" > notes.md
+          gh release create "daten-${SNAP}" assets/* --target main \
+            --title "Daten ${SNAP} (OSM-Snapshot ${SNAP})" --notes-file notes.md

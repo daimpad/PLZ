@@ -17,7 +17,7 @@ SPDX-License-Identifier = "DL-DE-BY-2.0"
 # Code, Konfiguration, Dokumentation, Protokolle und Kennzahlen
 [[annotations]]
 path = [
-  "src/**", "tests/**", ".github/**", "sources/**", "audit/**", "reports/**", "release/**",
+  "src/**", "tests/**", ".github/**", "sources/**", "audit/**", "reports/**", "release/**", "metadata/**",
   "README.md", "LICENSE.md", "REUSE.toml", "pyproject.toml", "uv.lock", ".gitignore",
   "datapackage.json",
 ]
