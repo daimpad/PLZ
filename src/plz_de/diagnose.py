@@ -1,0 +1,129 @@
+"""Diagnose: Warum bilden PLZ-Relationen keine Fläche, und wo fehlt PLZ-Abdeckung?
+
+Nur Ausgabe ins Log (OSM-Relations-IDs und Koordinaten als Korrekturkandidaten),
+keine Datei im Repository.
+
+    python -m plz_de.diagnose --de germany-latest.osm.pbf --arbeit cache/
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import osmium
+import shapely
+
+from . import odbl
+from .osm_lesen import FILTER, lies_flaechen, vorfiltern
+
+
+class _Bestand(osmium.SimpleHandler):
+    """Relationen (Mitglieder), Wege (Knotenreferenzen) und vorhandene Knoten."""
+
+    def __init__(self, auswahl):
+        super().__init__()
+        self.auswahl = auswahl
+        self.rel: dict[int, tuple[dict, list]] = {}
+        self.wege: dict[int, tuple[int, int, int]] = {}
+        self.knoten: set[int] = set()
+
+    def node(self, n):
+        self.knoten.add(n.id)
+
+    def way(self, w):
+        refs = [n.ref for n in w.nodes]
+        if refs:
+            self.wege[w.id] = (refs[0], refs[-1], len(refs))
+        self._refs = getattr(self, "_refs", {})
+        self._refs[w.id] = refs
+
+    def relation(self, r):
+        tags = {t.k: t.v for t in r.tags}
+        if self.auswahl(tags):
+            self.rel[r.id] = (tags, [(m.type, m.ref, m.role) for m in r.members])
+
+
+def ursache(rid, b: _Bestand) -> str:
+    tags, mitglieder = b.rel[rid]
+    wege = [(ref, role) for typ, ref, role in mitglieder if typ == "w"]
+    if not wege:
+        return "keine_wege_als_mitglieder"
+    fehlend = [ref for ref, _ in wege if ref not in b.wege]
+    if fehlend:
+        return "wege_fehlen_im_extrakt"
+    if any(any(k not in b.knoten for k in b._refs[ref]) for ref, _ in wege):
+        return "knoten_fehlen_im_extrakt"
+    grad = Counter()
+    for ref, role in wege:
+        a, e, _ = b.wege[ref]
+        if a != e:
+            grad[a] += 1
+            grad[e] += 1
+    offen = sum(1 for n in grad.values() if n % 2)
+    if offen:
+        return "ringe_nicht_geschlossen"
+    rollen = Counter(role for _, role in wege)
+    if not rollen.get("outer") and not rollen.get(""):
+        return "keine_outer_rolle"
+    return "sonstige_geometriefehler"
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--de", type=Path, required=True)
+    p.add_argument("--arbeit", type=Path, required=True)
+    a = p.parse_args(argv)
+    a.arbeit.mkdir(parents=True, exist_ok=True)
+
+    plz_pbf = vorfiltern(a.de, a.arbeit / "plz_de.osm.pbf", FILTER["plz_de"])
+    flaechen, fehler = lies_flaechen(plz_pbf, odbl.auswahl_plz_de)
+    b = _Bestand(odbl.auswahl_plz_de)
+    b.apply_file(str(plz_pbf))
+    ohne = sorted(set(b.rel) - {f.osm_relation_id for f in flaechen} - {i for i, _ in fehler})
+    plz_mit_flaeche = {f.tags.get("postal_code") for f in flaechen}
+
+    gruppen = defaultdict(list)
+    for rid in ohne:
+        tags = b.rel[rid][0]
+        typ = f"boundary={tags.get('boundary')} admin_level={tags.get('admin_level', '')}"
+        gruppen[(typ, ursache(rid, b))].append(rid)
+    print("== Relationen ohne Fläche: Typ, Ursache, Anzahl, davon PLZ auch anderweitig als Fläche vorhanden")
+    for (typ, u), ids in sorted(gruppen.items(), key=lambda x: -len(x[1])):
+        anderweitig = sum(1 for r in ids if b.rel[r][0].get("postal_code") in plz_mit_flaeche)
+        print(f"{typ:45} {u:28} {len(ids):5} {anderweitig:5}")
+    print("== Beispiele (relation_id postal_code name)")
+    for (typ, u), ids in sorted(gruppen.items(), key=lambda x: -len(x[1])):
+        for rid in ids[:8]:
+            t = b.rel[rid][0]
+            print(f"{typ} | {u} | r{rid} | {t.get('postal_code', '')} | {t.get('name', '')}")
+    werte = Counter(b.rel[r][0].get("postal_code", "") for r in ohne)
+    print("== Häufigste postal_code-Werte ohne Fläche:", werte.most_common(15))
+
+    # Abdeckungslücken
+    vw_pbf = vorfiltern(a.de, a.arbeit / "verwaltung.osm.pbf", FILTER["verwaltung"])
+    gem, _ = odbl.gemeinden(lies_flaechen(vw_pbf, odbl.auswahl_verwaltung)[0])
+    plz, _ = odbl.plz_gebiete(flaechen, [])
+    g = gem.to_crs(odbl.CRS_METRISCH)
+    de = shapely.union_all(g.geometry.values)
+    plz_u = shapely.union_all(plz.to_crs(odbl.CRS_METRISCH).geometry.values)
+    teile = sorted((t for t in shapely.get_parts(shapely.difference(de, plz_u)) if not t.is_empty and t.area > 0),
+                   key=lambda t: -t.area)
+    tree = shapely.STRtree(g.geometry.values)
+    print("== Größte Flächen ohne PLZ: km², lon, lat, überlappende Gemeinden (Name, AGS)")
+    import pyproj
+    tr = pyproj.Transformer.from_crs(odbl.CRS_METRISCH, odbl.CRS_WGS84, always_xy=True)
+    for t in teile[:20]:
+        pt = t.representative_point()
+        lon, lat = tr.transform(pt.x, pt.y)
+        idx = tree.query(t, predicate="intersects")
+        anteile = sorted(((shapely.intersection(t, g.geometry.iat[i]).area, g["gemeinde_name"].iat[i], g["ags"].iat[i])
+                          for i in idx), reverse=True)[:3]
+        namen = [(n, ags, round(f / 1e6, 2)) for f, n, ags in anteile]
+        print(f"{t.area / 1e6:10.2f} {lon:9.4f} {lat:8.4f} {namen}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
