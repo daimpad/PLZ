@@ -4028,7 +4028,6 @@ plz,ort,ort_quelle,osm_relation_id
 57076,Siegen,addr_city,1113214
 57078,Siegen,addr_city,1113212
 57080,Siegen,addr_city,1113211
-57200,Blies-Guersviller,addr_city,90813
 57223,Kreuztal,addr_city,3359821
 57234,Wilnsdorf,addr_city,3359822
 57250,Netphen,addr_city,3359823
@@ -4039,7 +4038,6 @@ plz,ort,ort_quelle,osm_relation_id
 57319,Bad Berleburg,addr_city,3359828
 57334,Bad Laasphe,addr_city,3359829
 57339,Erndtebrück,addr_city,3359830
-57350,Schœneck,addr_city,122902
 57368,Lennestadt,addr_city,3359831
 57392,Schmallenberg,addr_city,3359881
 57399,Kirchhundem,addr_city,3359832
@@ -4048,12 +4046,10 @@ plz,ort,ort_quelle,osm_relation_id
 57462,Olpe,addr_city,3359835
 57482,Wenden,addr_city,3359836
 57489,Drolshagen,addr_city,3359837
-57490,,,1162685
 57518,Betzdorf,addr_city,1086714
 57520,Steinebach/Sieg,addr_city,1086708
 57537,Wissen,addr_city,1086710
 57539,Roth,addr_city,1086705
-57540,Petite-Rosselle,addr_city,10568987
 57548,Kirchen (Sieg),addr_city,1086706
 57555,Mudersbach,addr_city,1086715
 57562,Herdorf,addr_city,1086702
@@ -4084,9 +4080,6 @@ plz,ort,ort_quelle,osm_relation_id
 57645,Nister,addr_city,1086017
 57647,Nistertal,addr_city,1086021
 57648,Unnau,addr_city,1086023
-57720,Erching,addr_city,115152
-57720,,,122813
-57800,,,1162678
 58089,Hagen,addr_city,1279357
 58091,Hagen,addr_city,1279365
 58093,Hagen,addr_city,1279356
@@ -4724,7 +4717,6 @@ plz,ort,ort_quelle,osm_relation_id
 67483,Edesheim,addr_city,1187640
 67487,Maikammer,addr_city,1187639
 67489,Kirrweiler,addr_city,1187647
-67510,,,89516
 67547,Worms,addr_city,1231139
 67549,Worms,addr_city,1231102
 67550,Worms,addr_city,1231107
@@ -4747,7 +4739,6 @@ plz,ort,ort_quelle,osm_relation_id
 67596,Dittelsheim-Heßloch,addr_city,1231108
 67598,Gundersheim,addr_city,1231135
 67599,Gundheim,addr_city,1231099
-67630,Lauterbourg,addr_city,1153513
 67655,Kaiserslautern,addr_city,1186690
 67657,Kaiserslautern,addr_city,1186695
 67659,Kaiserslautern,addr_city,1186714
@@ -4825,7 +4816,6 @@ plz,ort,ort_quelle,osm_relation_id
 68305,Mannheim,addr_city,1183828
 68307,Mannheim,addr_city,1183851
 68309,Mannheim,addr_city,1183841
-68490,,,932085
 68519,Viernheim,addr_city,1183831
 68526,Ladenburg,addr_city,1183854
 68535,Edingen-Neckarhausen,addr_city,1183844
