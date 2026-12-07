@@ -80,6 +80,7 @@ def test_kennzahlen_und_protokoll(lauf):
     assert kz["befunde_plz"]["plz_ungueltiges_format"] == 1
     assert kz["befunde_plz"]["verdraengt_durch_postal_code"] == 1
     assert kz["plz_ohne_gemeinde"] == 1
+    assert kz["befunde_plz"]["ausserhalb_deutschlands"] == 1  # französische Gemeinde 68490
     assert kz["adressen_postcode_abweichend"] == 1  # 80333 liegt in 80331
     assert (lauf / "audit" / "lauf_2026-12-01.tsv").exists()
     assert kz["flaeche_ohne_plz_km2"] < 0.01 and kz["luecken_ab_1ha"] == 0

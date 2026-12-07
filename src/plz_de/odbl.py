@@ -209,6 +209,26 @@ def gemeinden(flaechen: list[Flaeche]):
     return gdf, pd.DataFrame(protokoll, columns=["osm_relation_id", "wert", "befund", "detail"])
 
 
+def nur_deutschland(plz: gpd.GeoDataFrame, gem: gpd.GeoDataFrame, min_anteil: float = 0.5):
+    """Entfernt DE-Relationen, deren Fläche überwiegend außerhalb der OSM-Gemeinden liegt.
+
+    Hintergrund: Der Deutschland-Extrakt enthält Grenzrelationen der Nachbarstaaten
+    (z. B. französische Gemeinden mit fünfstelligem `postal_code`). Relationen aus dem
+    Österreich-Extrakt (`postal_code:DE`) sind ausgenommen.
+    """
+    p = plz.to_crs(CRS_METRISCH)
+    de = shapely.union_all(gem.to_crs(CRS_METRISCH).geometry.values)
+    shapely.prepare(de)
+    flaeche = shapely.area(p.geometry.values)
+    innen = shapely.area(shapely.intersection(p.geometry.values, de))
+    anteil = np.divide(innen, flaeche, out=np.zeros_like(flaeche), where=flaeche > 0)
+    raus = (plz["herkunft"].values == "de") & (anteil < min_anteil)
+    prot = pd.DataFrame({"osm_relation_id": plz["osm_relation_id"].values[raus], "wert": plz["plz"].values[raus],
+                         "befund": "ausserhalb_deutschlands",
+                         "detail": [f"anteil_in_de={x:.3f}" for x in anteil[raus]]})
+    return plz[~raus].reset_index(drop=True), prot
+
+
 # --------------------------------------------------------------------------
 # Verschneidung und Adressen
 # --------------------------------------------------------------------------
