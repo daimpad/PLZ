@@ -14,6 +14,7 @@ from pathlib import Path
 
 import osmium
 import shapely
+import shapely.ops
 
 from . import odbl
 from .osm_lesen import FILTER, lies_flaechen, vorfiltern
@@ -84,6 +85,42 @@ class _AlleRelationen(osmium.SimpleHandler):
             self.treffer[r.id] = (tags, [(m.type, m.ref, m.role) for m in r.members])
 
 
+class _Geometrien(osmium.SimpleHandler):
+    """Liniengeometrien ausgewählter Wege."""
+
+    def __init__(self, wege):
+        super().__init__()
+        self.wege = wege
+        self.linien: dict[int, object] = {}
+        self._wkb = osmium.geom.WKBFactory()
+
+    def way(self, w):
+        if w.id in self.wege:
+            try:
+                self.linien[w.id] = shapely.from_wkb(self._wkb.create_linestring(w))
+            except Exception:  # noqa: BLE001
+                pass
+
+
+_PBF = {}
+
+
+def _polygonisiert(rid, b) -> str:
+    """Versucht, aus den Mitgliedswegen Flächen zu bilden; gibt Kennzahlen aus."""
+    wege = {ref for typ, ref, _ in b.rel[rid][1] if typ == "w"}
+    h = _Geometrien(wege)
+    h.apply_file(_PBF["pfad"], locations=True)
+    linien = list(h.linien.values())
+    vereint = shapely.union_all(linien)
+    flaechen = shapely.get_parts(shapely.polygonize(shapely.get_parts(vereint)))
+    import pyproj
+    tr = pyproj.Transformer.from_crs(odbl.CRS_WGS84, odbl.CRS_METRISCH, always_xy=True)
+    km2 = sum(shapely.ops.transform(tr.transform, f).area for f in flaechen) / 1e6 if len(flaechen) else 0
+    ends = shapely.get_parts(shapely.boundary(vereint))
+    lon_lat = [(round(e.x, 5), round(e.y, 5)) for e in ends[:6]]
+    return f"wege={len(wege)} gelesen={len(linien)} polygone={len(flaechen)} km2={km2:.3f} offene_enden={len(ends)} {lon_lat}"
+
+
 def details(werte, de_pbf, plz_pbf, flaechen, fehler) -> int:
     """Gibt alle Relationen aus, deren Tag-Werte eine der PLZ enthalten, mit Ursache.
 
@@ -94,6 +131,7 @@ def details(werte, de_pbf, plz_pbf, flaechen, fehler) -> int:
     alle.apply_file(str(de_pbf))
     b = _Bestand(lambda t: True)
     b.apply_file(str(plz_pbf))
+    _PBF["pfad"] = str(plz_pbf)
     mit_flaeche = {f.osm_relation_id for f in flaechen}
     fehler_ids = dict(fehler)
     print(f"== Relationen mit {werte} in einem Tag-Wert: {len(alle.treffer)}")
@@ -101,7 +139,7 @@ def details(werte, de_pbf, plz_pbf, flaechen, fehler) -> int:
         if rid in mit_flaeche:
             status = "flaeche"
         elif rid in fehler_ids:
-            status = f"fehler:{fehler_ids[rid]}"
+            status = f"fehler:{fehler_ids[rid]}:{ursache(rid, b)}:{_polygonisiert(rid, b)}"
         elif rid in b.rel:
             status = ursache(rid, b)
         else:
