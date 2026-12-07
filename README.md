@@ -36,3 +36,9 @@ Welche Quellen genutzt oder ausgeschlossen werden und warum, steht in [`sources/
 - Vereinfachte Polygone: `shapely.coverage_simplify`; die Toleranz wird so gewählt, dass die Datei unter 45 MiB bleibt (siehe `reports/kennzahlen_odbl_*.json`).
 
 Fehler in den Daten werden nicht im Repository korrigiert, sondern als Kandidaten für Korrekturen in OpenStreetMap gezählt (`reports/`).
+
+## Releases und Metadaten
+
+- Releases heißen `daten-<snapshot>`. Die Asset-Namen tragen das Schicht-Präfix (`odbl_…`, `dl_de_by_2_0_…`); die Release-Notes nennen Lizenz, Attribution und SHA-256 je Asset. Die vollen PLZ-Geometrien gibt es nur dort.
+- `datapackage.json` (Frictionless Data Package v2) und `metadata/dcat.ttl` (DCAT-AP.de, Lizenz je Distribution) beschreiben jede Datei mit ihrer eigenen Lizenz.
+- Aktualisierung: monatlich per GitHub Actions (`update.yml`) als Pull Request.
