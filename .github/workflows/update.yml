@@ -1,20 +1,26 @@
-name: daten
+name: update
 
-# Volllauf: Abruf, ODbL-Schicht, dl-de-Schicht, Prüfbericht, Lizenzmarkierung, Validierung.
-# - push auf claude/**: Ergebnis wird in denselben Branch committet.
-# - workflow_dispatch (z. B. auf main): Ergebnis wird in einen neuen Branch daten/<snapshot>-<run>
-#   gepusht; der Pull Request wird von Hand geöffnet. Nie direkt auf main.
+# Volllauf: Abruf, ODbL-Schicht, dl-de-Schicht, Prüfbericht, Lizenzmarkierung, Validierung,
+# Release-Entwurf.
+# - schedule (monatlich) und workflow_dispatch: Ergebnis in neuen Branch daten/<snapshot>-<run>
+#   und Pull Request nach main; nie direkter Commit auf main. Fällt mehr als 1 % der PLZ weg,
+#   bekommt der PR das Label `pruefen`.
+# - push auf claude/**: Ergebnis wird in denselben Branch committet (Entwicklung).
 on:
+  schedule:
+    - cron: "17 3 8 * *"   # am 8. jedes Monats, 03:17 UTC
   workflow_dispatch:
   push:
     branches: ["claude/**"]
     paths:
-      - ".github/workflows/daten.yml"
+      - ".github/workflows/update.yml"
       - "src/plz_de/**"
       - "REUSE.toml"
 
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 
 env:
   VG250_STICHTAG: "2026-01-01"
@@ -34,6 +40,10 @@ jobs:
           uv sync --frozen
       - name: Tests (synthetisch)
         run: uv run pytest -q
+      - name: Vorheriger Stand
+        run: |
+          mkdir -p "$RUNNER_TEMP/vorher"
+          cp data/odbl/plz.csv "$RUNNER_TEMP/vorher/plz.csv" || echo "kein vorheriger Stand"
       - name: Abruf
         run: uv run python -m plz_de.abruf --ziel "$RUNNER_TEMP/cache"
       - name: ODbL-Schicht
@@ -49,7 +59,10 @@ jobs:
           --zip "$RUNNER_TEMP/cache/vg250_01-01.utm32s.gpkg.ebenen.zip"
           --stichtag "$VG250_STICHTAG"
       - name: Prüfbericht
-        run: uv run python -m plz_de.pruefung --openplz "$RUNNER_TEMP/cache/openplzapi.data-main.zip"
+        run: |
+          VORHER=""
+          [ -f "$RUNNER_TEMP/vorher/plz.csv" ] && VORHER="--vorher $RUNNER_TEMP/vorher/plz.csv"
+          uv run python -m plz_de.pruefung --openplz "$RUNNER_TEMP/cache/openplzapi.data-main.zip" $VORHER
       - name: Markierung
         run: |
           uv run python -m plz_de.markierung erzeuge
@@ -59,6 +72,11 @@ jobs:
           uv run pytest -q
           uv run frictionless validate datapackage.json
           uv run reuse lint
+      - name: Release-Entwurf
+        run: >
+          uv run python -m plz_de.release_entwurf
+          --voll "$RUNNER_TEMP/release/odbl_plz_gebiete_voll.geojson"
+          --ziel "$RUNNER_TEMP/release_assets"
       - name: Zusammenfassung
         if: always()
         run: |
@@ -68,8 +86,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: release-assets
-          path: ${{ runner.temp }}/release/
-          retention-days: 30
+          path: ${{ runner.temp }}/release_assets/
+          retention-days: 90
       - name: Ergebnis committen
         run: |
           git config user.name "github-actions[bot]"
@@ -82,8 +100,33 @@ jobs:
             ZIEL="daten/${SNAPSHOT}-${GITHUB_RUN_ID}"
             git checkout -b "$ZIEL"
           fi
-          git add data/ datapackage.json audit/ reports/*.json
+          git add data/ datapackage.json audit/ reports/*.json release/
           git commit -m "Daten: OSM-Snapshot ${SNAPSHOT} (Lauf ${GITHUB_RUN_ID})"
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then git pull --rebase origin "$ZIEL"; fi
           git push origin "HEAD:${ZIEL}"
           echo "Branch: ${ZIEL}" >> "$GITHUB_STEP_SUMMARY"
+          echo "ZIEL=${ZIEL}" >> "$GITHUB_ENV"
+          echo "SNAPSHOT=${SNAPSHOT}" >> "$GITHUB_ENV"
+      - name: Pull Request
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ANTEIL=$(python3 -c "import json;d=json.load(open('reports/pruefbericht_${SNAPSHOT}.json'))['diff'];print(d['weggefallen_anteil'] if isinstance(d,dict) else 0)")
+          {
+            echo "Automatischer Datenlauf (OSM-Snapshot ${SNAPSHOT}, Lauf ${GITHUB_RUN_ID})."
+            echo
+            echo "Anteil weggefallener PLZ: ${ANTEIL}"
+            echo
+            echo "Release-Entwurf: release/entwurf_${SNAPSHOT}.md; Assets als Workflow-Artefakt release-assets."
+            echo
+            echo '```json'; cat "reports/pruefbericht_${SNAPSHOT}.json"; echo '```'
+          } > "$RUNNER_TEMP/pr.md"
+          if ! gh pr create --base main --head "$ZIEL" --title "Daten: OSM-Snapshot ${SNAPSHOT}" --body-file "$RUNNER_TEMP/pr.md"; then
+            echo "::warning::PR konnte nicht angelegt werden (Repo-Einstellung 'Allow GitHub Actions to create and approve pull requests'?). Branch ${ZIEL} von Hand als PR öffnen."
+            exit 0
+          fi
+          if python3 -c "import sys;sys.exit(0 if float('${ANTEIL}')>0.01 else 1)"; then
+            gh label create pruefen --color B60205 --description "Mehr als 1 % der PLZ weggefallen" --force
+            gh pr edit "$ZIEL" --add-label pruefen
+          fi
