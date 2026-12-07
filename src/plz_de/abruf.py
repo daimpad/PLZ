@@ -13,6 +13,8 @@ import csv
 import hashlib
 import shutil
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,17 +53,38 @@ def pruefe(quelle_id: str, matrix: dict, abruf: dict) -> tuple[dict, dict]:
     return m, a
 
 
-def lade(url: str, ziel: Path) -> tuple[str, int]:
+class UnvollstaendigerAbruf(OSError):
+    """Die Zahl der empfangenen Bytes weicht von Content-Length ab."""
+
+
+def _lade_einmal(url: str, tmp: Path) -> tuple[str, int]:
     h = hashlib.sha256()
     n = 0
-    tmp = ziel.with_suffix(ziel.suffix + ".part")
     with urllib.request.urlopen(url, timeout=120) as r, tmp.open("wb") as f:
+        erwartet = r.headers.get("Content-Length")
         while block := r.read(1 << 20):
             h.update(block)
             f.write(block)
             n += len(block)
-    shutil.move(tmp, ziel)
+    if erwartet is not None and int(erwartet) != n:
+        raise UnvollstaendigerAbruf(f"{url}: {n} von {erwartet} Bytes empfangen")
     return h.hexdigest(), n
+
+
+def lade(url: str, ziel: Path, versuche: int = 3) -> tuple[str, int]:
+    """Lädt url nach ziel; bei abgebrochener Übertragung bis zu `versuche` Mal."""
+    tmp = ziel.with_suffix(ziel.suffix + ".part")
+    for versuch in range(1, versuche + 1):
+        try:
+            sha, n = _lade_einmal(url, tmp)
+            break
+        except (UnvollstaendigerAbruf, urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if versuch == versuche:
+                raise
+            print(f"Versuch {versuch} fehlgeschlagen ({e}); neuer Versuch in {30 * versuch} s", flush=True)
+            time.sleep(30 * versuch)
+    shutil.move(tmp, ziel)
+    return sha, n
 
 
 def protokolliere(zeile: dict) -> None:

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import osmium
 import shapely
+import shapely.ops
 
 from . import odbl
 from .osm_lesen import FILTER, lies_flaechen, vorfiltern
@@ -70,10 +71,89 @@ def ursache(rid, b: _Bestand) -> str:
     return "sonstige_geometriefehler"
 
 
+class _AlleRelationen(osmium.SimpleHandler):
+    """Alle Relationen des vorgefilterten Extrakts, auch ohne PLZ-Auswahlkriterium."""
+
+    def __init__(self, werte):
+        super().__init__()
+        self.werte = werte
+        self.treffer: dict[int, tuple[dict, list]] = {}
+
+    def relation(self, r):
+        tags = {t.k: t.v for t in r.tags}
+        if any(w in v for v in tags.values() for w in self.werte):
+            self.treffer[r.id] = (tags, [(m.type, m.ref, m.role) for m in r.members])
+
+
+class _Geometrien(osmium.SimpleHandler):
+    """Liniengeometrien ausgewählter Wege."""
+
+    def __init__(self, wege):
+        super().__init__()
+        self.wege = wege
+        self.linien: dict[int, object] = {}
+        self._wkb = osmium.geom.WKBFactory()
+
+    def way(self, w):
+        if w.id in self.wege:
+            try:
+                self.linien[w.id] = shapely.from_wkb(self._wkb.create_linestring(w))
+            except Exception:  # noqa: BLE001
+                pass
+
+
+_PBF = {}
+
+
+def _polygonisiert(rid, b) -> str:
+    """Versucht, aus den Mitgliedswegen Flächen zu bilden; gibt Kennzahlen aus."""
+    wege = {ref for typ, ref, _ in b.rel[rid][1] if typ == "w"}
+    h = _Geometrien(wege)
+    h.apply_file(_PBF["pfad"], locations=True)
+    linien = list(h.linien.values())
+    vereint = shapely.union_all(linien)
+    flaechen = shapely.get_parts(shapely.polygonize(shapely.get_parts(vereint)))
+    import pyproj
+    tr = pyproj.Transformer.from_crs(odbl.CRS_WGS84, odbl.CRS_METRISCH, always_xy=True)
+    km2 = sum(shapely.ops.transform(tr.transform, f).area for f in flaechen) / 1e6 if len(flaechen) else 0
+    ends = shapely.get_parts(shapely.boundary(vereint))
+    lon_lat = [(round(e.x, 5), round(e.y, 5)) for e in ends[:6]]
+    return f"wege={len(wege)} gelesen={len(linien)} polygone={len(flaechen)} km2={km2:.3f} offene_enden={len(ends)} {lon_lat}"
+
+
+def details(werte, de_pbf, plz_pbf, flaechen, fehler) -> int:
+    """Gibt alle Relationen aus, deren Tag-Werte eine der PLZ enthalten, mit Ursache.
+
+    Gesucht wird im vollständigen Extrakt, damit auch abweichend getaggte
+    Relationen (ohne boundary=postal_code/postal_code) gefunden werden.
+    """
+    alle = _AlleRelationen(werte)
+    alle.apply_file(str(de_pbf))
+    b = _Bestand(lambda t: True)
+    b.apply_file(str(plz_pbf))
+    _PBF["pfad"] = str(plz_pbf)
+    mit_flaeche = {f.osm_relation_id for f in flaechen}
+    fehler_ids = dict(fehler)
+    print(f"== Relationen mit {werte} in einem Tag-Wert: {len(alle.treffer)}")
+    for rid, (tags, mitglieder) in sorted(alle.treffer.items()):
+        if rid in mit_flaeche:
+            status = "flaeche"
+        elif rid in fehler_ids:
+            status = f"fehler:{fehler_ids[rid]}:{ursache(rid, b)}:{_polygonisiert(rid, b)}"
+        elif rid in b.rel:
+            status = ursache(rid, b)
+        else:
+            status = "nicht_im_plz_vorfilter"
+        rollen = Counter((typ, role) for typ, _, role in mitglieder)
+        print(f"r{rid} | {status} | ausgewaehlt={odbl.auswahl_plz_de(tags)} | {dict(rollen)} | {tags}")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--de", type=Path, required=True)
     p.add_argument("--arbeit", type=Path, required=True)
+    p.add_argument("--plz", default="", help="kommagetrennte PLZ; nur Detailausgabe zu diesen Werten")
     a = p.parse_args(argv)
     a.arbeit.mkdir(parents=True, exist_ok=True)
 
@@ -83,6 +163,8 @@ def main(argv=None) -> int:
     b.apply_file(str(plz_pbf))
     ohne = sorted(set(b.rel) - {f.osm_relation_id for f in flaechen} - {i for i, _ in fehler})
     plz_mit_flaeche = {f.tags.get("postal_code") for f in flaechen}
+    if a.plz:
+        return details(a.plz.split(","), a.de, plz_pbf, flaechen, fehler)
 
     gruppen = defaultdict(list)
     for rid in ohne:

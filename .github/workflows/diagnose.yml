@@ -3,6 +3,11 @@ name: diagnose
 # Diagnose der Relationen ohne Fläche und der Abdeckungslücken; Ausgabe nur im Log.
 on:
   workflow_dispatch:
+    inputs:
+      plz:
+        description: "Optional: kommagetrennte PLZ für die Detailausgabe"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -23,4 +28,6 @@ jobs:
       - name: Abruf
         run: uv run python -m plz_de.abruf osm_de --ziel "$RUNNER_TEMP/cache"
       - name: Diagnose
-        run: uv run python -m plz_de.diagnose --de "$RUNNER_TEMP/cache/germany-latest.osm.pbf" --arbeit "$RUNNER_TEMP/arbeit"
+        run: uv run python -m plz_de.diagnose --de "$RUNNER_TEMP/cache/germany-latest.osm.pbf" --arbeit "$RUNNER_TEMP/arbeit" --plz "$PLZ"
+        env:
+          PLZ: ${{ inputs.plz }}
