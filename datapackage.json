@@ -67,7 +67,7 @@
       "mediatype": "application/json",
       "encoding": "utf-8",
       "bytes": 703284,
-      "hash": "sha256:fd7fd1a68b6c153feccf33f36595f57c46845095b8b2db0ffb594636d5207941",
+      "hash": "sha256:24229c04e68d7ca1311f2955aedd21c79064285f78d1317b5da464139d5514e2",
       "schicht": "odbl",
       "licenses": [
         {
@@ -94,8 +94,8 @@
       "format": "geojson",
       "mediatype": "application/geo+json",
       "encoding": "utf-8",
-      "bytes": 38504846,
-      "hash": "sha256:8065125afe7a19c49ac55e2af1a8093edb74aabaf848efdfcab88f69490417c3",
+      "bytes": 38505594,
+      "hash": "sha256:a6252baea6d4e57c52f3baa76f32acbfc8a76354a4d8120acee28fed715e7193",
       "schicht": "odbl",
       "licenses": [
         {
@@ -122,8 +122,8 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "bytes": 1806971,
-      "hash": "sha256:56d885c9d99448cc428488cf4d95c4ea3710ee6d8c928604bffb0053350970be",
+      "bytes": 1806844,
+      "hash": "sha256:bfa32afdbc5a0dfa08ff64cecfacf1df269eb382f12afcb800bec4ea1e8615f0",
       "schicht": "odbl",
       "licenses": [
         {
@@ -241,8 +241,8 @@
       "format": "json",
       "mediatype": "application/json",
       "encoding": "utf-8",
-      "bytes": 5173074,
-      "hash": "sha256:543463446c7904aabdb347e447e7ac6a390ca38eb9a9289a16ca2b464dbdb28b",
+      "bytes": 5172721,
+      "hash": "sha256:b19544349be6cac80d9b550ae8b666dd19742ef2ff3d7baa7e381c3717c9c439",
       "schicht": "odbl",
       "licenses": [
         {

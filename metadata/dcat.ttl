@@ -20,10 +20,10 @@
   dct:description "PLZ-Liste mit Ortsnamen, Zuordnung PLZ zu Gemeinde (AGS/ARS), Kreis und Land mit Flächenanteilen sowie PLZ-Gebiete als Polygone, abgeleitet aus OpenStreetMap. Enthalten sind Zustell-PLZ mit Fläche."@de ;
   dct:publisher <https://github.com/daimpad/PLZ#herausgeber> ;
   dcat:landingPage <https://github.com/daimpad/PLZ> ;
-  dct:modified "2026-12-06"^^xsd:date ;
+  dct:modified "2026-12-07"^^xsd:date ;
   dct:spatial <http://publications.europa.eu/resource/authority/country/DEU> ;
   dcat:keyword "Postleitzahl"@de, "PLZ"@de, "Gemeinde"@de, "AGS"@de, "ARS"@de ;
-  dcat:distribution <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz.csv>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz.json>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gebiete_vereinfacht.geojson>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.csv>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.json>, <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-06/odbl_plz_gebiete_voll_2026-12-06.geojson> .
+  dcat:distribution <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz.csv>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz.json>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gebiete_vereinfacht.geojson>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.csv>, <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.json>, <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-07/odbl_plz_gebiete_voll_2026-12-07.geojson> .
 
 <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz.csv> a dcat:Distribution ;
   dct:title "plz.csv" ;
@@ -53,7 +53,7 @@
   dcat:mediaType <https://www.iana.org/assignments/media-types/application/geo+json> ;
   dct:license <http://dcat-ap.de/def/licenses/odbl> ;
   dcatde:licenseAttributionByText "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright"@de ;
-  dcat:byteSize "38504846"^^xsd:nonNegativeInteger .
+  dcat:byteSize "38505594"^^xsd:nonNegativeInteger .
 
 <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.csv> a dcat:Distribution ;
   dct:title "plz_gemeinde.csv" ;
@@ -63,7 +63,7 @@
   dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ;
   dct:license <http://dcat-ap.de/def/licenses/odbl> ;
   dcatde:licenseAttributionByText "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright"@de ;
-  dcat:byteSize "1806971"^^xsd:nonNegativeInteger .
+  dcat:byteSize "1806844"^^xsd:nonNegativeInteger .
 
 <https://raw.githubusercontent.com/daimpad/PLZ/main/data/odbl/plz_gemeinde.json> a dcat:Distribution ;
   dct:title "plz_gemeinde.json" ;
@@ -73,12 +73,12 @@
   dcat:mediaType <https://www.iana.org/assignments/media-types/application/json> ;
   dct:license <http://dcat-ap.de/def/licenses/odbl> ;
   dcatde:licenseAttributionByText "© OpenStreetMap-Mitwirkende, ODbL 1.0, https://www.openstreetmap.org/copyright"@de ;
-  dcat:byteSize "5173074"^^xsd:nonNegativeInteger .
+  dcat:byteSize "5172721"^^xsd:nonNegativeInteger .
 
-<https://github.com/daimpad/PLZ/releases/download/daten-2026-12-06/odbl_plz_gebiete_voll_2026-12-06.geojson> a dcat:Distribution ;
+<https://github.com/daimpad/PLZ/releases/download/daten-2026-12-07/odbl_plz_gebiete_voll_2026-12-07.geojson> a dcat:Distribution ;
   dct:title "PLZ-Gebiete, volle Geometrie (Release-Asset)" ;
-  dcat:accessURL <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-06/odbl_plz_gebiete_voll_2026-12-06.geojson> ;
-  dcat:downloadURL <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-06/odbl_plz_gebiete_voll_2026-12-06.geojson> ;
+  dcat:accessURL <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-07/odbl_plz_gebiete_voll_2026-12-07.geojson> ;
+  dcat:downloadURL <https://github.com/daimpad/PLZ/releases/download/daten-2026-12-07/odbl_plz_gebiete_voll_2026-12-07.geojson> ;
   dct:format <http://publications.europa.eu/resource/authority/file-type/GEOJSON> ;
   dcat:mediaType <https://www.iana.org/assignments/media-types/application/geo+json> ;
   dct:license <http://dcat-ap.de/def/licenses/odbl> ;
