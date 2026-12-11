@@ -1,0 +1,27 @@
+{
+  "diff": {
+    "geaendert": 1,
+    "neu": 3,
+    "weggefallen": 0,
+    "weggefallen_anteil": 0.0
+  },
+  "odbl_ags_nicht_in_vg250": 2,
+  "odbl_ars_abweichend_von_vg250": 0,
+  "odbl_plz_nicht_in_openplz": 12,
+  "openplz_dateien": [
+    "openplzapi.data-main/src/de/osm/streets.csv:PostalCode",
+    "openplzapi.data-main/src/de/osm/streets.ignore.csv:PostalCode",
+    "openplzapi.data-main/src/de/osm/streets.updated.csv:PostalCode"
+  ],
+  "openplz_plz": 8163,
+  "openplz_plz_fehlen_in_odbl": 0,
+  "plz_anzahl": 8175,
+  "plz_format_fehler": 0,
+  "plz_mit_mehreren_polygonen": 0,
+  "plz_ohne_gemeinde": 3,
+  "snapshot_date": "2026-12-10",
+  "vg250_ags_abdeckung": 0.99945,
+  "vg250_ags_fehlen_in_odbl": 6,
+  "vg250_ags_in_odbl": 10933,
+  "vg250_gemeinden": 10939
+}
