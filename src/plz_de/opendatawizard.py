@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/daimpad/PLZ"
 LATEST = f"{REPO}/releases/latest"
-HERAUSGEBER = "Mitwirkende von daimpad/PLZ"
+HERAUSGEBER = "Damian Paderta"
 
 LIZENZ_URI = {
     "ODbL-1.0": "http://dcat-ap.de/def/licenses/odbl",

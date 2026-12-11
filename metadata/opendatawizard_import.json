@@ -1,7 +1,7 @@
 [
   {
     "title": "Postleitzahlen Deutschland (OpenStreetMap), CSV",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Liste der Zustell-PLZ mit Fläche und häufigstem Ortsnamen, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz.csv",
@@ -22,7 +22,7 @@
   },
   {
     "title": "Postleitzahlen Deutschland (OpenStreetMap), JSON",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Liste der Zustell-PLZ mit Fläche und häufigstem Ortsnamen, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz.json",
@@ -43,7 +43,7 @@
   },
   {
     "title": "PLZ-Gebiete Deutschland, vereinfacht (OpenStreetMap), GeoJSON",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Polygone der PLZ-Gebiete in WGS84, topologieerhaltend vereinfacht, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz_gebiete_vereinfacht.geojson",
@@ -64,7 +64,7 @@
   },
   {
     "title": "Zuordnung Postleitzahl zu Gemeinde (OpenStreetMap), CSV",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Zuordnung PLZ zu Gemeinde (AGS/ARS), Kreis und Land mit Flächenanteilen in beide Richtungen, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz_gemeinde.csv",
@@ -85,7 +85,7 @@
   },
   {
     "title": "Zuordnung Postleitzahl zu Gemeinde (OpenStreetMap), JSON",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Zuordnung PLZ zu Gemeinde (AGS/ARS), Kreis und Land mit Flächenanteilen in beide Richtungen, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz_gemeinde.json",
@@ -106,7 +106,7 @@
   },
   {
     "title": "Gemeinden Deutschlands aus VG250 (ohne Geometrie), CSV",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Gemeindeebene der Verwaltungsgebiete 1:250 000 (VG250) des BKG mit AGS, ARS, Name, Bezeichnung, Kreis- und Landesschlüssel. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/dl_de_by_2_0_gemeinden_vg250.csv",
@@ -127,7 +127,7 @@
   },
   {
     "title": "Gemeinden Deutschlands aus VG250 (ohne Geometrie), JSON",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Gemeindeebene der Verwaltungsgebiete 1:250 000 (VG250) des BKG mit AGS, ARS, Name, Bezeichnung, Kreis- und Landesschlüssel. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/dl_de_by_2_0_gemeinden_vg250.json",
@@ -148,7 +148,7 @@
   },
   {
     "title": "PLZ-Gebiete Deutschland, volle Geometrie (OpenStreetMap), GeoJSON",
-    "publisher": "Mitwirkende von daimpad/PLZ",
+    "publisher": "Damian Paderta",
     "description": "Polygone der PLZ-Gebiete in WGS84 in voller Auflösung, abgeleitet aus OpenStreetMap. Die Datei enthält Daten aus genau einer Lizenzschicht. Methode, Schwellenwerte und Prüfbericht: https://github.com/daimpad/PLZ",
     "access_url": "https://github.com/daimpad/PLZ/releases/latest",
     "download_url": "https://github.com/daimpad/PLZ/releases/latest/download/odbl_plz_gebiete_voll.geojson",
