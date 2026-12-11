@@ -40,5 +40,7 @@ Fehler in den Daten werden nicht im Repository korrigiert, sondern als Kandidate
 ## Releases und Metadaten
 
 - Releases heißen `daten-<snapshot>`. Die Asset-Namen tragen das Schicht-Präfix (`odbl_…`, `dl_de_by_2_0_…`); die Release-Notes nennen Lizenz, Attribution und SHA-256 je Asset. Die vollen PLZ-Geometrien gibt es nur dort.
-- `datapackage.json` (Frictionless Data Package v2) und `metadata/dcat.ttl` (DCAT-AP.de, Lizenz je Distribution) beschreiben jede Datei mit ihrer eigenen Lizenz.
+- Jede Datei liegt im Release zusätzlich unter festem Namen ohne Datum, dauerhaft erreichbar unter `https://github.com/daimpad/PLZ/releases/latest/download/<name>` (z. B. `odbl_plz.csv`).
+- `datapackage.json` (Frictionless Data Package v2) beschreibt jede Datei mit ihrer eigenen Lizenz.
+- Die DCAT-AP.de-Metadaten veröffentlicht ausschließlich das WordPress-Plugin [Open Data Wizard](https://github.com/daimpad/OpenDataWizard). `metadata/opendatawizard_import.json` ist dessen Batch-Import-Datei: ein Datensatz je Datei, mit Lizenz-URI und Namensnennung der jeweiligen Schicht und Link auf den festen Release-Namen.
 - Aktualisierung: monatlich per GitHub Actions (`update.yml`) als Pull Request.

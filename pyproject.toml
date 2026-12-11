@@ -19,7 +19,6 @@ dev = [
     "pytest==9.2.0",
     "frictionless==5.21.0",
     "reuse==6.3.0",
-    "rdflib==7.6.0",
 ]
 
 [build-system]
