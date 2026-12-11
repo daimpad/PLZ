@@ -1362,8 +1362,11 @@ plz,ort,ort_quelle,osm_relation_id
 22559,Hamburg,addr_city,3328232
 22587,Hamburg,addr_city,2782357
 22589,Hamburg,addr_city,2782358
+22605,Hamburg,addr_city,2782359
 22607,Hamburg,addr_city,3289590
 22609,Hamburg,addr_city,2782360
+22761,Hamburg,addr_city,3285562
+22763,Hamburg,addr_city,2782361
 22765,Hamburg,addr_city,3284198
 22767,Hamburg,addr_city,3285148
 22769,Hamburg,addr_city,3285169
@@ -3951,7 +3954,7 @@ plz,ort,ort_quelle,osm_relation_id
 56379,Singhofen,addr_city,1130655
 56410,Montabaur,addr_city,3373383
 56412,Nentershausen,addr_city,1153225
-56414,Meudt,addr_city,1153228
+56414,Hundsangen,addr_city,1153228
 56422,Wirges,addr_city,3373400
 56424,Staudt,addr_city,1154845
 56427,Siershahn,addr_city,3373384

@@ -10,8 +10,8 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "bytes": 294479,
-      "hash": "sha256:3b9f5ee324b730a44dbfc9b9a3e7cf61165fe87015e9271d65a0143433d27cf5",
+      "bytes": 294583,
+      "hash": "sha256:f0673a82a424b130699f1fe9d0e6cf9ed558953ee289665fa39a0abbc96e7734",
       "schicht": "odbl",
       "licenses": [
         {
@@ -66,8 +66,8 @@
       "format": "json",
       "mediatype": "application/json",
       "encoding": "utf-8",
-      "bytes": 703284,
-      "hash": "sha256:fd7fd1a68b6c153feccf33f36595f57c46845095b8b2db0ffb594636d5207941",
+      "bytes": 703538,
+      "hash": "sha256:d51e337d1febde695c30eecb050c4004e659915eb6d904d7b143456937c4c129",
       "schicht": "odbl",
       "licenses": [
         {
@@ -94,8 +94,8 @@
       "format": "geojson",
       "mediatype": "application/geo+json",
       "encoding": "utf-8",
-      "bytes": 38504846,
-      "hash": "sha256:8065125afe7a19c49ac55e2af1a8093edb74aabaf848efdfcab88f69490417c3",
+      "bytes": 38510282,
+      "hash": "sha256:1f30edd2c8f1644e8d1cd71fe5027a5d2dc23221e8ae8f6a564c4c6e77d3563e",
       "schicht": "odbl",
       "licenses": [
         {
@@ -122,8 +122,8 @@
       "format": "csv",
       "mediatype": "text/csv",
       "encoding": "utf-8",
-      "bytes": 1806971,
-      "hash": "sha256:56d885c9d99448cc428488cf4d95c4ea3710ee6d8c928604bffb0053350970be",
+      "bytes": 1807150,
+      "hash": "sha256:1411e707bbfa8d81577bf82edb3cebd9e712c0839aa42ea28b5d396fca46836c",
       "schicht": "odbl",
       "licenses": [
         {
@@ -241,8 +241,8 @@
       "format": "json",
       "mediatype": "application/json",
       "encoding": "utf-8",
-      "bytes": 5173074,
-      "hash": "sha256:543463446c7904aabdb347e447e7ac6a390ca38eb9a9289a16ca2b464dbdb28b",
+      "bytes": 5173705,
+      "hash": "sha256:a620fd60fe7a803fff960b79fbb90f6cfad00ae9a966a47e982b221282e1fb73",
       "schicht": "odbl",
       "licenses": [
         {

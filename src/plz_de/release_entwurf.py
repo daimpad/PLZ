@@ -15,6 +15,7 @@ import shutil
 from pathlib import Path
 
 from .markierung import SCHICHTEN, veroeffentlichte_dateien
+from .opendatawizard import asset_name
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,14 +38,14 @@ def main(argv=None) -> int:
 
     a.ziel.mkdir(parents=True, exist_ok=True)
     assets = []
-    for p, schicht in veroeffentlichte_dateien(ROOT):
-        name = f"{schicht.replace('-', '_')}_{p.stem}_{snapshot}{p.suffix}"
-        shutil.copy(p, a.ziel / name)
-        assets.append((name, schicht))
-    voll = f"odbl_plz_gebiete_voll_{snapshot}.geojson"
-    if a.voll.resolve() != (a.ziel / voll).resolve():
-        shutil.copy(a.voll, a.ziel / voll)
-    assets.append((voll, "odbl"))
+    quellen = [(p, p.stem, schicht) for p, schicht in veroeffentlichte_dateien(ROOT)]
+    quellen.append((a.voll, "plz_gebiete_voll", "odbl"))
+    for src, stamm, schicht in quellen:
+        # je Datei ein Asset mit Datum und eines mit festem Namen (…/releases/latest/download/<name>)
+        for name in (asset_name(schicht, stamm, src.suffix, snapshot), asset_name(schicht, stamm, src.suffix)):
+            if src.resolve() != (a.ziel / name).resolve():
+                shutil.copy(src, a.ziel / name)
+            assets.append((name, schicht))
 
     zeilen = [
         f"# Release-Entwurf {snapshot}",
@@ -54,6 +55,9 @@ def main(argv=None) -> int:
         f"Datenstand: OSM-Snapshot {snapshot}; VG250 Stand {meta_dlde['snapshot_date']}.",
         "",
         "Das Release enthält unabhängige Datenbanken mit getrennten Lizenzen. Jedes Asset enthält Daten aus genau einer Schicht; das Präfix des Dateinamens nennt die Schicht.",
+        "",
+        "Jede Datei liegt zweimal vor: mit Datum im Namen und mit festem Namen ohne Datum. "
+        "Der feste Name ist dauerhaft unter https://github.com/daimpad/PLZ/releases/latest/download/<name> erreichbar.",
         "",
         "| Asset | Schicht | Lizenz | Attribution | Stand | SHA-256 |",
         "|---|---|---|---|---|---|",

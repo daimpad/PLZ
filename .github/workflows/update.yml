@@ -77,10 +77,8 @@ jobs:
           uv run python -m plz_de.release_entwurf
           --voll "$RUNNER_TEMP/release/odbl_plz_gebiete_voll.geojson"
           --ziel "$RUNNER_TEMP/release_assets"
-      - name: DCAT-Metadaten
-        run: |
-          SNAPSHOT=$(python3 -c "import json;print(json.load(open('data/odbl/plz.json'))['meta']['snapshot_date'])")
-          uv run python -m plz_de.dcat --release-tag "daten-${SNAPSHOT}"
+      - name: Import-Datei Open Data Wizard
+        run: uv run python -m plz_de.opendatawizard
       - name: Zusammenfassung
         if: always()
         run: |

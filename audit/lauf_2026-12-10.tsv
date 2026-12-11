@@ -1,0 +1,20 @@
+schritt	eingabe	ausgabe	anzahl_datensaetze	warnungen
+snapshot	germany-latest.osm.pbf	2026-12-10	1	2026-12-10
+vorfilter_plz_de	germany-latest.osm.pbf	plz_de.osm.pbf	26909616	bytes
+vorfilter_plz_at	austria-latest.osm.pbf	plz_at.osm.pbf	25551	bytes
+plz_polygone	plz_de,plz_at	plz_gebiete	8185	de=8200 at=4 befunde=311
+pruefung_buesingen	plz_gebiete	78266	1	
+vorfilter_verwaltung	germany-latest.osm.pbf	verwaltung.osm.pbf	31933669	bytes
+gemeinden	verwaltung	gemeinden	10936	befunde=37 geometriefehler=0
+plz_nur_deutschland	plz_gebiete,gemeinden	plz_gebiete	8175	entfernt=10
+verschneidung	plz_gebiete,gemeinden	paare	14896	
+vorfilter_adressen	germany-latest.osm.pbf	adressen.osm.pbf	1043457802	bytes
+adressen_lesen	adressen	punkte	19628207	
+adressen_zuordnen	punkte	zuordnung	19582112	
+tabellen	paare,zuordnung	plz,plz_gemeinde	8175	paare=14896
+export_voll	plz_gebiete	odbl_plz_gebiete_voll.geojson	8175	bytes=151526324
+export_vereinfacht	plz_gebiete	plz_gebiete_vereinfacht.geojson	8175	toleranz_m=10.0 bytes=76148627 coverage_gueltig=False
+export_vereinfacht	plz_gebiete	plz_gebiete_vereinfacht.geojson	8175	toleranz_m=20.0 bytes=53663929 coverage_gueltig=False
+export_vereinfacht	plz_gebiete	plz_gebiete_vereinfacht.geojson	8175	toleranz_m=35.0 bytes=38510282 coverage_gueltig=False
+topologie	plz_gebiete,gemeinden	kennzahlen	7	
+kennzahlen	alle	kennzahlen_odbl_2026-12-10.json	32	
